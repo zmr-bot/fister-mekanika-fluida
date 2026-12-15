@@ -71,6 +71,14 @@ Hal-hal berikut dicatat sebagai pengembangan lanjutan, bukan fitur yang sudah se
 - Perbandingan dengan MATLAB dan Simulink.
 - Model Simscape.
 - Sensor virtual/akuisisi data dan kalibrasi berbasis data eksperimen.
+- ## 🚀 Live Simulation
+
+Try the FISTER Fluid Mechanics Simulation:
+
+[Open FISTER Simulation Dashboard](https://fister-mekanika-fluida-g4gmjrr9g6phobrnhysmkk.streamlit.app/)
+
+The application provides interactive fluid flow simulation,
+parameter adjustment, and graphical visualization.
 - Deteksi kebocoran yang tervalidasi.
 - Estimasi ketidakpastian berbasis data pengukuran.
 
