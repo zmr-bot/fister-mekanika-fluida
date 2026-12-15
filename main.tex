@@ -1,0 +1,662 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================================================
+% LAPORAN FISTER MEKANIKA FLUIDA - KOMPILASI OVERLEAF
+% Grafik menggunakan PGFPlots dengan data inline.
+% Tidak memerlukan data/*.dat untuk kompilasi LaTeX.
+% =========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb,siunitx}
+\usepackage{graphicx,float,booktabs,array,longtable,multirow}
+\usepackage{caption,subcaption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\geometry{left=3.5cm,right=3cm,top=3cm,bottom=3cm}
+\onehalfspacing
+\setlength{\parindent}{1.2cm}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{15pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\sisetup{output-decimal-marker={,},per-mode=symbol}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{FISTER -- Mekanika Fluida}
+\fancyhead[R]{Teknik Instrumentasi}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\titleformat{\chapter}[display]{\normalfont\bfseries\centering}{\chaptername\ \thechapter}{8pt}{\Large}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!50},
+  keywordstyle=\color{blue!70!black},
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{red!60!black},
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b
+}
+
+\newcommand{\judul}{Analisis Pengaruh Variasi Diameter Pipa dan Beda Tekanan terhadap Debit serta Kecepatan Aliran Air Menggunakan Pemodelan Numerik dan Rancangan Akuisisi Data Sensor}
+\newcommand{\Nama}{Zafier Miracle Rafaazka dan Nikeisha Sherleen Misaela}
+\newcommand{\NIM}{2042261031 dan 2042261115}
+\newcommand{\Prodi}{Program Studi Teknik Instrumentasi}
+\newcommand{\Fakultas}{Fakultas Vokasi}
+\newcommand{\Institusi}{Institut Teknologi Sepuluh Nopember}
+\newcommand{\Tahun}{2026}
+
+\begin{document}
+
+% ======================== SAMPUL ========================
+\begin{titlepage}
+\centering
+\vspace*{1.0cm}
+{\Large\bfseries LAPORAN FISTER\par}
+\vspace{1.2cm}
+{\LARGE\bfseries \judul\par}
+\vspace{1.2cm}
+{\large Disusun untuk memenuhi tugas Fisika Terapan\par}
+\vspace{1.2cm}
+\IfFileExists{logo_its.png}{\includegraphics[width=3.2cm]{logo_its.png}}{\fbox{\parbox[c][2.5cm][c]{3.2cm}{\centering Logo kampus}}}\\[1.3cm]
+{\large Disusun oleh:\par}
+\vspace{0.35cm}
+{\large Zafier Miracle Rafaazka \textnormal{(NRP 2042261031)}\par}
+{\large Nikeisha Sherleen Misaela \textnormal{(NRP 2042261115)}\par}
+\vspace{0.45cm}
+{\large Dosen pengampu: Ahmad Radhy\par}
+\vfill
+{\large Program Studi Teknik Instrumentasi\par}
+{\large Fakultas Vokasi\par}
+{\large Institut Teknologi Sepuluh Nopember\par}
+{\large 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{PERNYATAAN STATUS DATA}
+\addcontentsline{toc}{chapter}{Pernyataan Status Data}
+Laporan ini merupakan studi kasus komputasional dan rancangan sistem instrumentasi. Seluruh angka pada tabel hasil, grafik, dan keluaran program bawaan merupakan \textbf{hasil simulasi berdasarkan parameter model}, bukan hasil pengukuran fisik pada rig pipa. Bagian instrumentasi menjelaskan rancangan pengukuran dan prosedur kalibrasi yang dapat dilaksanakan. Data eksperimen aktual, tipe sensor yang benar-benar digunakan, sertifikat kalibrasi, serta identitas mahasiswa harus ditambahkan setelah pengujian nyata dilakukan. Pernyataan ini penting agar hasil model tidak disalahartikan sebagai data laboratorium.
+
+\chapter*{ABSTRAK}
+\addcontentsline{toc}{chapter}{Abstrak}
+Penelitian ini mengkaji pengaruh diameter dalam pipa dan beda tekanan terhadap debit volumetrik serta kecepatan rata-rata aliran air pada segmen pipa lurus. Model dibangun dengan asumsi aliran tunak, inkompresibel, satu dimensi secara rata-rata, dan pipa horizontal. Hubungan tekanan--kecepatan diselesaikan menggunakan persamaan Darcy--Weisbach, sedangkan faktor gesek turbulen dihitung menggunakan pendekatan eksplisit Swamee--Jain. Kecepatan yang memenuhi beda tekanan dicari dengan metode biseksi. Sebagai pemeriksaan silang, faktor gesek hasil Swamee--Jain dibandingkan dengan solusi iteratif persamaan Colebrook--White. Parameter yang divariasikan adalah diameter 10, 15, dan 20 mm serta beda tekanan 1, 2, dan 3 kPa, sehingga diperoleh sembilan kombinasi terkontrol. Pada seluruh kombinasi simulasi, bilangan Reynolds berada pada rentang sekitar 5,13\,$\times10^3$ sampai 3,20\,$\times10^4$, sehingga model turbulen penuh digunakan. Hasil menunjukkan debit meningkat saat diameter dan beda tekanan meningkat. Pada beda tekanan 1 kPa, debit model bertambah dari sekitar 2,43 L/min untuk diameter 10 mm menjadi 16,23 L/min untuk diameter 20 mm. Rancangan instrumentasi menggabungkan flow sensor keluaran pulsa untuk debit, differential-pressure transmitter untuk beda tekanan, serta mikrokontroler sebagai unit akuisisi data. Resolusi, bias, faktor kalibrasi, dan batas penerapan sensor dibahas sebagai bagian dari evaluasi pengukuran. Semua hasil numerik yang disajikan masih berupa simulasi; validasi eksperimen diperlukan sebelum model digunakan untuk menyatakan kinerja instalasi nyata.
+
+\noindent\textbf{Kata kunci:} mekanika fluida, Darcy--Weisbach, faktor gesek, Reynolds, debit, sensor aliran, beda tekanan, metode biseksi, Python, Gnuplot.
+
+\clearpage
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ======================== BAB I ========================
+\chapter{PENDAHULUAN}
+\section{Latar Belakang}
+Aliran fluida di dalam pipa merupakan fenomena penting pada sistem distribusi air, pendinginan, proses industri, dan fasilitas laboratorium. Besaran debit dan tekanan perlu dipantau agar sistem dapat dioperasikan sesuai kebutuhan. Dalam konteks Teknik Instrumentasi, fenomena ini tidak hanya dipelajari melalui persamaan mekanika fluida, tetapi juga melalui proses pengukuran, pengondisian sinyal, akuisisi data, kalibrasi, dan evaluasi ketidakpastian.
+
+Debit volumetrik dipengaruhi oleh geometri pipa, beda tekanan, sifat fluida, panjang pipa, dan kekasaran permukaan. Untuk pipa lurus, rugi tekanan akibat gesekan dapat dimodelkan dengan persamaan Darcy--Weisbach. Faktor gesek bergantung pada bilangan Reynolds dan kekasaran relatif, sehingga hubungan antara debit dan beda tekanan bersifat nonlinier. Pada aliran turbulen, faktor gesek dapat ditentukan melalui persamaan Colebrook--White atau pendekatan eksplisit seperti Swamee--Jain. Kajian pemodelan pipa modern juga membahas pengaruh pemilihan faktor gesek dan batas akurasi model Darcy--Weisbach \cite{jfm2020,swamee2007}.
+
+Pada tugas ini, kasus dibatasi pada satu segmen pipa lurus horizontal dengan air sebagai fluida kerja. Diameter dalam pipa dan beda tekanan divariasikan secara terkontrol. Persamaan nonlinier diselesaikan menggunakan metode biseksi agar prosedur numeriknya mudah ditelusuri dan diulang. Program Python menghasilkan tabel CSV dan data numerik, sementara Gnuplot disediakan untuk membuat grafik 2D dan 3D. Grafik di dalam dokumen LaTeX dibuat menggunakan PGFPlots dengan data inline agar dokumen tetap dapat dikompilasi di Overleaf tanpa ketergantungan pada file data eksternal.
+
+\section{Identifikasi Kasus}
+Kasus yang ditinjau adalah pengukuran dan pemodelan aliran air pada segmen uji pipa dengan panjang nominal 2 m. Beda tekanan antara titik hulu dan hilir diperlakukan sebagai masukan terkontrol. Diameter dalam pipa divariasikan pada tiga tingkat. Debit dihitung dari kecepatan rata-rata dan luas penampang. Sistem instrumentasi yang diusulkan mengukur beda tekanan dan pulsa dari flow sensor sehingga hasil model dapat dibandingkan dengan hasil pengukuran ketika rig tersedia.
+
+\section{Rumusan Masalah}
+\begin{enumerate}
+\item Bagaimana pengaruh diameter dalam pipa terhadap debit dan kecepatan rata-rata pada beda tekanan tertentu?
+\item Bagaimana pengaruh beda tekanan terhadap debit pada diameter pipa yang tetap?
+\item Bagaimana bilangan Reynolds dan faktor gesek berubah pada variasi parameter tersebut?
+\item Seberapa dekat hasil pendekatan Swamee--Jain terhadap faktor gesek Colebrook--White untuk kondisi yang diuji?
+\item Bagaimana flow sensor dan differential-pressure transmitter dapat membentuk rantai pengukuran yang sesuai dengan model?
+\end{enumerate}
+
+\section{Tujuan}
+\begin{enumerate}
+\item Menurunkan model aliran pipa berdasarkan kontinuitas, Reynolds, dan Darcy--Weisbach.
+\item Menyelesaikan persamaan debit/kecepatan menggunakan metode biseksi.
+\item Menguji pengaruh dua parameter, yaitu diameter dan beda tekanan, dengan sedikitnya tiga nilai masing-masing.
+\item Melakukan pemeriksaan silang faktor gesek dan residual persamaan tekanan.
+\item Merancang alur instrumentasi untuk pengukuran debit dan beda tekanan.
+\item Menyediakan program Python, skrip Gnuplot, data, dan dokumen LaTeX yang dapat dijalankan ulang.
+\end{enumerate}
+
+\section{Manfaat}
+Kajian ini menghubungkan konsep mekanika fluida dengan praktik Teknik Instrumentasi. Mahasiswa dapat memahami bagaimana besaran fisis diturunkan menjadi sinyal sensor, bagaimana sinyal dikonversi menjadi satuan teknik, dan bagaimana data hasil pengukuran dibandingkan dengan prediksi model. Selain itu, program yang disusun dapat digunakan sebagai dasar eksperimen laboratorium setelah parameter aktual dan karakteristik sensor diketahui.
+
+\section{Batasan dan Ruang Lingkup}
+Model mengasumsikan air bersifat inkompresibel dan sifatnya konstan pada suhu sekitar 20\,$^\circ$C. Aliran dianggap tunak, pipa lurus, horizontal, berpenampang lingkaran, dan diameter konstan untuk setiap kasus. Rugi mayor akibat gesekan didekati dengan Darcy--Weisbach. Rugi minor pada sambungan, katup, belokan, kontraksi, dan ekspansi tidak dimasukkan. Profil kecepatan direpresentasikan oleh kecepatan rata-rata. Model turbulen penuh digunakan hanya untuk kasus dengan Reynolds di atas 5000. Oleh karena itu, kesimpulan tidak langsung berlaku untuk aliran transisi, aliran berkembang penuh yang belum tercapai, pipa bercabang, atau instalasi dengan rugi minor dominan.
+
+\clearpage
+% ======================== BAB II ========================
+
+\chapter{TINJAUAN PUSTAKA: 45 ARTIKEL JURNAL ILMIAH}
+Kajian pustaka disusun dari 45 artikel jurnal ilmiah yang relevan dengan aliran internal pipa, hubungan diameter--tekanan--debit, faktor gesek, pengukuran laju alir, sensor tekanan, kalibrasi, dan ketidakpastian. Artikel-artikel ini dipakai sebagai dasar teori, pembanding model, serta landasan rancangan instrumentasi. Daftar ini merupakan artikel jurnal, bukan daftar nama jurnal.
+
+\section{Aliran pipa, diameter, tekanan, dan faktor gesek}
+Studi tentang aliran dalam pipa menunjukkan bahwa debit dan rugi tekanan dipengaruhi oleh diameter, kecepatan rata-rata, viskositas, bilangan Reynolds, kekasaran relatif, dan faktor gesek. Formulasi eksplisit Swamee--Jain dan Haaland mempermudah penyelesaian masalah aliran pipa, sedangkan pendekatan iteratif dan analitik Colebrook--White digunakan untuk memeriksa konsistensi faktor gesek [1]--[7], [11]--[20]. Kajian eksperimental pada pipa dengan diameter berbeda, pipa mikro, pipa halus, serta kondisi aliran satu dan dua fase memberikan konteks untuk menilai batas model pipa lurus yang digunakan dalam laporan ini [8]--[10], [21]--[24].
+
+\section{Pengukuran kecepatan dan debit aliran}
+Pengukuran debit dapat dilakukan dengan metode Doppler ultrasonik, flowmeter turbin, elektromagnetik, dan perangkat diferensial tekanan seperti orifice. Literatur menekankan bahwa profil kecepatan, gangguan aliran dari elbow, respons dinamik sensor, dan kondisi pemasangan memengaruhi hasil pengukuran [25]--[35]. Oleh sebab itu, hasil sensor pada penelitian ini harus dibandingkan dengan pengukuran referensi, dan posisi sensor perlu memperhatikan panjang pipa lurus serta kondisi aliran.
+
+\section{Kalibrasi sensor, akuisisi data, dan ketidakpastian}
+Kalibrasi flowmeter dan sensor tekanan merupakan bagian penting dari rantai ketertelusuran pengukuran. Artikel tentang kalibrasi master-meter, fasilitas standar debit air, sensor tekanan, dan evaluasi ketidakpastian digunakan untuk merancang prosedur kalibrasi serta mengidentifikasi sumber bias [36]--[42]. Studi sensor berbasis Arduino dan pemantauan pipa menunjukkan penerapan instrumentasi berbiaya rendah, tetapi konstanta kalibrasi, rentang kerja, dan ketidakpastian harus diuji pada perangkat aktual sebelum data diperlakukan sebagai hasil eksperimen [43]--[45].
+
+\section{Pemetaan artikel terhadap laporan}
+\begin{table}[H]
+\centering
+\caption{Pengelompokan 45 artikel jurnal ilmiah}
+\begin{tabular}{p{2.3cm}p{2.0cm}p{8.0cm}}
+\toprule
+Kelompok & Nomor artikel & Kegunaan dalam laporan\\
+\midrule
+Model aliran pipa & [1]--[24] & Kontinuitas, Reynolds, rugi tekanan, Darcy--Weisbach, faktor gesek, diameter, dan rezim aliran.\\
+Metode pengukuran debit & [25]--[35] & Prinsip Doppler ultrasonik, flowmeter turbin, elektromagnetik, pengaruh profil kecepatan dan respons dinamik.\\
+Kalibrasi dan instrumentasi & [36]--[45] & Kalibrasi debit/tekanan, ketidakpastian, akuisisi data, dan sensor pemantauan pipa.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{MODEL FISIKA DAN PENURUNAN PERSAMAAN}
+\section{Diagram Sistem Fisis}
+Sistem fisis terdiri atas pompa atau sumber tekanan, pipa uji lurus, titik pengukuran tekanan hulu dan hilir, serta flow sensor pada jalur aliran. Beda tekanan $\Delta p=p_1-p_2$ menjadi gaya pendorong aliran. Fluida mengalami gesekan dengan dinding pipa sehingga sebagian energi mekanik terdisipasi.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,thick,scale=0.95]
+\draw[fill=blue!8] (0,0) rectangle (2,1.4);
+\node at (1,0.7) {Sumber};
+\draw[->,very thick] (2,0.7)--(3,0.7);
+\draw[fill=gray!12] (3,0.35) rectangle (10,1.05);
+\draw[->,very thick,blue] (3.3,0.7)--(9.7,0.7);
+\node at (6.5,0.92) {Pipa uji, panjang $L$, diameter $D$};
+\draw (4,1.05)--(4,1.7)--(4.8,1.7);
+\draw (8,1.05)--(8,1.7)--(8.8,1.7);
+\node[above] at (4.4,1.7) {$p_1$};
+\node[above] at (8.4,1.7) {$p_2$};
+\draw[fill=orange!15] (5.3,-0.45) rectangle (7.5,0.2);
+\node at (6.4,-0.12) {Flow sensor};
+\draw[->] (6.4,0.2)--(6.4,0.35);
+\node[below] at (1,-0.2) {Sumber tekanan};
+\node[below] at (9.3,-0.2) {Keluaran};
+\end{tikzpicture}
+\caption{Skema konseptual segmen pipa dan titik pengukuran.}
+\end{figure}
+
+\section{Persamaan Kontinuitas}
+Untuk fluida inkompresibel pada aliran tunak, laju aliran massa yang masuk dan keluar sama. Pada satu pipa tanpa percabangan:
+\begin{equation}
+\rho A_1v_1=\rho A_2v_2.
+\end{equation}
+Untuk diameter konstan, luas penampang $A=\pi D^2/4$ dan kecepatan rata-rata sepanjang segmen dianggap sama. Debit volumetrik didefinisikan sebagai
+\begin{equation}
+Q=Av=\frac{\pi D^2}{4}v.
+\label{eq:debit}
+\end{equation}
+Satuan $Q$ adalah m$^3$/s. Konversi ke L/min dilakukan dengan mengalikan $60\,000$.
+
+\section{Bilangan Reynolds}
+Bilangan Reynolds membandingkan pengaruh inersia dengan viskositas:
+\begin{equation}
+Re=\frac{\rho vD}{\mu}=\frac{vD}{\nu},
+\label{eq:reynolds}
+\end{equation}
+dengan $\rho$ massa jenis (kg/m$^3$), $\mu$ viskositas dinamis (Pa\,s), dan $\nu=\mu/\rho$ viskositas kinematis (m$^2$/s). Untuk pipa bundar, aliran laminar lazimnya berada pada $Re$ di bawah sekitar 2300, daerah transisi berada pada kisaran menengah, dan aliran turbulen penuh umumnya dianalisis pada $Re$ di atas 4000. Batas tersebut bukan garis transisi universal yang tajam; kondisi masuk dan gangguan dapat memengaruhi perilaku aliran.
+
+\section{Persamaan Darcy--Weisbach}
+Untuk pipa lurus, rugi tekanan akibat gesekan dapat ditulis:
+\begin{equation}
+\Delta p_f=f_D\frac{L}{D}\frac{\rho v^2}{2},
+\label{eq:darcy}
+\end{equation}
+dengan $f_D$ faktor gesek Darcy (tak berdimensi), $L$ panjang pipa (m), dan $D$ diameter dalam (m). Persamaan ini merupakan bentuk tekanan dari persamaan kehilangan tinggi energi Darcy--Weisbach. Jika beda elevasi dan perubahan energi kinetik diabaikan, maka beda tekanan terukur pada dua titik uji diasumsikan sama dengan rugi tekanan mayor pada segmen.
+
+\section{Faktor Gesek Laminar dan Turbulen}
+Untuk aliran laminar berkembang penuh di pipa bundar:
+\begin{equation}
+f_D=\frac{64}{Re}.
+\end{equation}
+Untuk aliran turbulen, faktor gesek dipengaruhi Reynolds dan kekasaran relatif $\varepsilon/D$. Pendekatan eksplisit Swamee--Jain yang digunakan pada studi ini adalah
+\begin{equation}
+f_{SJ}=\frac{0.25}{\left[\log_{10}\left(\frac{\varepsilon}{3.7D}+\frac{5.74}{Re^{0.9}}\right)\right]^2}.
+\label{eq:swamee}
+\end{equation}
+Persamaan ini merupakan pendekatan terhadap relasi Colebrook--White pada daerah turbulen. Persamaan Colebrook--White ditulis sebagai
+\begin{equation}
+\frac{1}{\sqrt{f_D}}=-2\log_{10}\left(\frac{\varepsilon}{3.7D}+\frac{2.51}{Re\sqrt{f_D}}\right).
+\label{eq:colebrook}
+\end{equation}
+Colebrook bersifat implisit terhadap $f_D$ sehingga perlu diselesaikan secara iteratif. Penggunaan pendekatan eksplisit dan perbandingan dengan model Colebrook telah dibahas pada literatur aliran pipa \cite{jfm2020,swamee2007,valiantzas2008}.
+
+\section{Penurunan Persamaan Kecepatan}
+Dengan menganggap $\Delta p=\Delta p_f$, substitusi Persamaan~\ref{eq:reynolds} dan Persamaan~\ref{eq:swamee} ke Persamaan~\ref{eq:darcy} menghasilkan persamaan nonlinier:
+\begin{equation}
+F(v)=f_D\left(\frac{\rho vD}{\mu},\frac{\varepsilon}{D}\right)\frac{L}{D}\frac{\rho v^2}{2}-\Delta p=0.
+\label{eq:root}
+\end{equation}
+Nilai $v$ tidak dapat diisolasi secara sederhana karena faktor gesek juga bergantung pada $v$ melalui Reynolds. Oleh sebab itu, kecepatan dicari secara numerik. Setelah $v$ diperoleh, debit dihitung menggunakan Persamaan~\ref{eq:debit}.
+
+\section{Asumsi dan Domain Keberlakuan}
+\begin{enumerate}
+\item Fluida satu fase, inkompresibel, Newtonian, dan sifatnya konstan.
+\item Aliran tunak dan berkembang secara memadai pada segmen ukur.
+\item Pipa bundar, lurus, horizontal, dan tidak mengalami deformasi.
+\item Diameter dalam dan kekasaran dianggap seragam.
+\item Rugi minor, kebocoran, perubahan elevasi, serta perubahan energi kinetik antara tapping diabaikan.
+\item Model faktor gesek Swamee--Jain dipakai pada daerah turbulen penuh; kasus transisi tidak diklaim tercakup.
+\end{enumerate}
+
+\section{Daftar Simbol dan Satuan}
+\begin{longtable}{p{2.2cm}p{7.0cm}p{3.0cm}}
+\caption{Simbol, arti fisis, dan satuan SI.}\\
+\toprule Simbol & Arti & Satuan\\ \midrule
+$Q$ & Debit volumetrik & m$^3$/s\\
+$v$ & Kecepatan rata-rata & m/s\\
+$D$ & Diameter dalam pipa & m\\
+$L$ & Panjang segmen pipa & m\\
+$\Delta p$ & Beda tekanan hulu--hilir & Pa\\
+$\rho$ & Massa jenis fluida & kg/m$^3$\\
+$\mu$ & Viskositas dinamis & Pa\,s\\
+$\nu$ & Viskositas kinematis & m$^2$/s\\
+$Re$ & Bilangan Reynolds & --\\
+$f_D$ & Faktor gesek Darcy & --\\
+$\varepsilon$ & Kekasaran absolut & m\\
+$A$ & Luas penampang & m$^2$\\
+\bottomrule
+\end{longtable}
+
+\clearpage
+% ======================== BAB III ========================
+\chapter{METODE NUMERIK DAN IMPLEMENTASI PYTHON}
+\section{Strategi Penyelesaian}
+Persamaan tekanan pada Persamaan~\ref{eq:root} diselesaikan menggunakan metode biseksi. Metode ini dipilih karena sederhana, memiliki jaminan konvergensi jika fungsi kontinu dan akar terkurung oleh interval yang berubah tanda, serta mudah diperiksa. Kelemahannya adalah laju konvergensinya lebih lambat daripada metode Newton, tetapi tidak memerlukan turunan fungsi.
+
+\section{Algoritma Metode Biseksi}
+Misalkan $F(v_a)F(v_b)<0$. Titik tengah interval dihitung dengan
+\begin{equation}
+v_m=\frac{v_a+v_b}{2}.
+\end{equation}
+Jika $F(v_a)F(v_m)<0$, interval baru adalah $[v_a,v_m]$. Jika tidak, interval baru adalah $[v_m,v_b]$. Proses diulang sampai $|F(v_m)|$ atau lebar interval memenuhi toleransi. Untuk studi ini toleransi residual absolut ditetapkan $10^{-11}$ Pa atau batas lebar interval $10^{-11}$ m/s.
+
+\section{Pemilihan Interval dan Rezim Aliran}
+Parameter dipilih agar seluruh kasus berada pada daerah turbulen penuh. Batas bawah kecepatan dibuat sedikit di atas nilai yang menghasilkan $Re=5000$, sedangkan batas atas ditetapkan 20 m/s. Jika parameter baru menghasilkan akar di luar domain atau memasuki daerah transisi, program menghentikan proses dan memberi pesan agar model/kasus ditinjau kembali. Hal ini mencegah penggunaan korelasi turbulen secara diam-diam pada rezim yang tidak sesuai.
+
+\section{Pemeriksaan Silang Colebrook--White}
+Setelah solusi $v$ diperoleh, faktor gesek Swamee--Jain dihitung. Selanjutnya Persamaan~\ref{eq:colebrook} diselesaikan dengan iterasi titik tetap untuk memperoleh faktor gesek Colebrook. Perbedaan relatif dihitung dengan
+\begin{equation}
+E_f=\left|\frac{f_{SJ}-f_C}{f_C}\right|\times100\%.
+\end{equation}
+Pemeriksaan ini membandingkan dua pendekatan faktor gesek, bukan membandingkan model dengan pengukuran lapangan. Residual tekanan dihitung dengan memasukkan kembali kecepatan hasil biseksi ke Persamaan~\ref{eq:darcy}:
+\begin{equation}
+E_p=\left|\frac{\Delta p_{hitung}-\Delta p_{target}}{\Delta p_{target}}\right|\times100\%.
+\end{equation}
+
+\section{Eksperimen Numerik Terencana}
+Dua parameter divariasikan secara terkontrol. Diameter pipa ditetapkan 10, 15, dan 20 mm. Beda tekanan ditetapkan 1, 2, dan 3 kPa. Semua kombinasi silang menghasilkan sembilan kasus. Parameter lain dijaga konstan: panjang 2 m, massa jenis 998,2 kg/m$^3$, viskositas dinamis 1,002\,$\times10^{-3}$ Pa\,s, dan kekasaran absolut 1,5\,$\times10^{-6}$ m. Nilai sifat fluida merupakan nilai pendekatan untuk air sekitar 20\,$^\circ$C; parameter aktual perlu disesuaikan dengan temperatur.
+
+\begin{table}[H]
+\centering
+\caption{Parameter tetap dan parameter yang divariasikan.}
+\begin{tabular}{lll}
+\toprule Parameter & Nilai & Status\\
+\midrule
+Panjang pipa $L$ & 2,0 m & Tetap\\
+Massa jenis $\rho$ & 998,2 kg/m$^3$ & Tetap\\
+Viskositas $\mu$ & $1,002\times10^{-3}$ Pa\,s & Tetap\\
+Kekasaran $\varepsilon$ & 1,5 $\mu$m & Tetap/asumsi\\
+Diameter $D$ & 10; 15; 20 mm & Variabel 1\\
+Beda tekanan $\Delta p$ & 1; 2; 3 kPa & Variabel 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Struktur Program}
+Program dibagi menjadi fungsi untuk menghitung Reynolds, faktor gesek, rugi tekanan, penyelesaian biseksi, penyelesaian Colebrook, dan ekspor data. Parameter utama diletakkan di bagian awal program agar dapat diubah tanpa mengedit bagian algoritma. Hasil disimpan dalam CSV untuk analisis tabel dan DAT untuk Gnuplot. Program menghasilkan ringkasan residual dan rentang Reynolds.
+
+\section{Keterulangan Hasil}
+Keterulangan dilakukan dengan menjalankan skrip dari awal pada lingkungan Python 3 dengan pustaka NumPy. Program tidak menggunakan bilangan acak. Dengan parameter dan versi program yang sama, hasil perhitungan deterministik akan sama hingga toleransi numerik. README menyertakan langkah menjalankan ulang, struktur folder, dan batas interpretasi data.
+
+\clearpage
+% ======================== BAB IV ========================
+\chapter{RANCANGAN SISTEM INSTRUMENTASI}
+\section{Kebutuhan Pengukuran}
+Dua besaran utama yang diperlukan untuk menguji model adalah debit volumetrik $Q$ dan beda tekanan $\Delta p$. Diameter dalam pipa diukur secara terpisah menggunakan jangka sorong atau alat ukur dimensi yang sesuai. Temperatur air dicatat karena massa jenis dan viskositas bergantung pada temperatur. Flow sensor memberikan pulsa yang frekuensinya berbanding dengan laju aliran, sedangkan differential-pressure transmitter memberikan sinyal listrik yang mewakili beda tekanan.
+
+\section{Diagram Blok Rantai Pengukuran}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.65cm,>=stealth,thick,
+  blk/.style={draw,rounded corners,align=center,minimum width=2.3cm,minimum height=1.0cm,fill=blue!5}]
+\node[blk] (fluid) {Proses aliran\\di pipa};
+\node[blk,right=of fluid] (sensor) {Flow sensor\\+ DP transmitter};
+\node[blk,right=of sensor] (cond) {Pengondisi\\sinyal / ADC};
+\node[blk,right=of cond] (mcu) {Mikrokontroler\\pencacah pulsa};
+\node[blk,below=1.2cm of mcu] (pc) {PC / Python\\CSV dan analisis};
+\draw[->] (fluid)--(sensor);
+\draw[->] (sensor)--(cond);
+\draw[->] (cond)--(mcu);
+\draw[->] (mcu)--(pc);
+\end{tikzpicture}
+\caption{Rantai pengukuran yang diusulkan untuk pengujian aliran.}
+\end{figure}
+
+\section{Flow Sensor Keluaran Pulsa}
+Flow sensor turbin atau sensor aliran dengan keluaran Hall menghasilkan pulsa saat rotor berputar. Jika faktor kalibrasi sensor adalah $K$ pulsa per liter dan pulsa yang dihitung selama interval $\Delta t$ adalah $N$, debit dalam L/s adalah
+\begin{equation}
+Q_{L/s}=\frac{N}{K\Delta t}.
+\end{equation}
+Untuk L/min:
+\begin{equation}
+Q_{L/min}=\frac{60N}{K\Delta t}.
+\end{equation}
+Faktor $K$ bukan angka universal; nilainya harus ditentukan dari kalibrasi sensor aktual pada rentang debit yang digunakan. Kalibrasi volumetrik dapat dilakukan dengan menampung volume acuan $V_{ref}$ dan mencatat jumlah pulsa $N$, sehingga $K=N/V_{ref}$.
+
+\section{Differential-Pressure Transmitter}
+Transmitter beda tekanan dipasang pada tapping hulu dan hilir segmen uji. Sinyal analog, misalnya 0--5 V atau 4--20 mA sesuai perangkat yang dipilih, dikonversi oleh ADC atau input analog yang sesuai. Untuk rentang transmitter $0$ sampai $\Delta p_{FS}$ dan ADC $n$ bit, resolusi ideal tekanan per count untuk pemetaan 0--full-scale adalah
+\begin{equation}
+\delta p_{LSB}=\frac{\Delta p_{FS}}{2^n-1}.
+\end{equation}
+Sebagai contoh rancangan, transmitter 0--5 kPa dengan ADC 12 bit menghasilkan resolusi kuantisasi ideal sekitar 1,22 Pa/count. Angka ini hanya resolusi digital ideal; bukan akurasi keseluruhan. Akurasi transmitter, noise, drift, pemasangan impulse line, offset, dan kalibrasi dapat mendominasi.
+
+\section{Resolusi, Bias, dan Ketidakpastian}
+Untuk sensor pulsa, resolusi debit bergantung pada satu pulsa dalam jendela pencacahan:
+\begin{equation}
+\delta Q_{L/min}=\frac{60}{K\Delta t}.
+\end{equation}
+Dengan nilai ilustratif $K=450$ pulsa/L dan $\Delta t=1$ s, resolusi ideal adalah sekitar 0,133 L/min per pulsa. Memperpanjang jendela pencacahan memperbaiki resolusi tetapi memperlambat respons. Nilai $K=450$ pulsa/L digunakan hanya sebagai asumsi ilustratif untuk menjelaskan perhitungan dan harus diganti dengan nilai hasil kalibrasi/datasheet sensor yang benar-benar digunakan.
+
+Bias pengukuran dapat berasal dari ketidakpastian diameter, perubahan temperatur, profil aliran yang belum berkembang, gelembung udara, kebocoran, orientasi sensor, pulsa yang terlewat, dan zero offset transmitter. Pengukuran beda tekanan memerlukan tapping yang benar dan jalur impulse yang bebas gelembung atau sumbatan. Flow sensor turbin juga dapat menimbulkan pressure drop tambahan dan memiliki rentang operasi minimum/maksimum.
+
+\section{Prosedur Kalibrasi dan Pengujian}
+\begin{enumerate}
+\item Ukur diameter dalam pipa di beberapa titik dan catat nilai rata-ratanya.
+\item Catat temperatur air untuk memilih sifat fluida yang sesuai.
+\item Kalibrasi flow sensor dengan metode volumetrik pada sedikitnya tiga titik debit.
+\item Kalibrasi transmitter beda tekanan menggunakan pressure calibrator atau manometer acuan pada beberapa titik rentang.
+\item Periksa zero offset saat tidak ada aliran dan saat kedua port tekanan berada pada tekanan yang sama.
+\item Jalankan aliran pada kombinasi diameter dan beda tekanan yang direncanakan, jika rig memungkinkan.
+\item Simpan waktu, pulsa, tekanan hulu/hilir, temperatur, dan identitas sensor dalam CSV.
+\item Bandingkan debit sensor dengan debit model dan hitung galat relatif serta ketidakpastian.
+\end{enumerate}
+
+\section{Batas Penerapan Instrumentasi}
+Rancangan ini merupakan usulan sistem pengukuran, bukan bukti bahwa sensor telah dipasang dan diuji. Pemilihan model sensor final harus didasarkan pada rentang debit dan tekanan, jenis fluida, kompatibilitas material, sambungan, tegangan suplai, jenis keluaran, resolusi, akurasi, dan datasheet pabrikan. Sensor tidak boleh dipasang melebihi rating tekanan atau temperatur. Data kalibrasi ilustratif pada folder data hanya untuk demonstrasi perhitungan K-factor dan tidak boleh dilaporkan sebagai hasil kalibrasi nyata.
+
+\clearpage
+% ======================== BAB V ========================
+\chapter{HASIL DAN PEMBAHASAN}
+\section{Parameter Dasar}
+Parameter model menggunakan air pada temperatur sekitar 20\,$^\circ$C dengan $\rho=998,2$ kg/m$^3$ dan $\mu=1,002\times10^{-3}$ Pa\,s. Panjang segmen pipa 2 m dan kekasaran absolut nominal 1,5 $\mu$m. Variasi diameter dan beda tekanan menghasilkan sembilan kombinasi. Karena seluruh nilai merupakan simulasi, tabel ini digunakan untuk mengevaluasi konsistensi model dan program, bukan untuk menyatakan performa instalasi fisik.
+
+\section{Tabel Hasil Simulasi}
+\begin{longtable}{rrrrrr}
+\caption{Hasil model untuk sembilan kombinasi parameter.}\\
+\toprule $D$ (mm) & $\Delta p$ (kPa) & $v$ (m/s) & $Q$ (L/min) & $Re$ & $f_D$\\
+\midrule
+\endfirsthead
+\toprule $D$ (mm) & $\Delta p$ (kPa) & $v$ (m/s) & $Q$ (L/min) & $Re$ & $f_D$\\
+\midrule
+\endhead
+10 & 1 & 0,5152 & 2,4279 & 5133 & 0,03774\\
+10 & 2 & 0,7726 & 3,6410 & 7697 & 0,03356\\
+10 & 3 & 0,9774 & 4,6058 & 9737 & 0,03146\\
+15 & 1 & 0,6986 & 7,4073 & 10439 & 0,03079\\
+15 & 2 & 1,0408 & 11,0352 & 15552 & 0,02775\\
+15 & 3 & 1,3120 & 13,9106 & 19605 & 0,02619\\
+20 & 1 & 0,8613 & 16,2348 & 17160 & 0,02701\\
+20 & 2 & 1,2782 & 24,0927 & 25466 & 0,02453\\
+20 & 3 & 1,6079 & 30,3075 & 32035 & 0,02325\\
+\bottomrule
+\end{longtable}
+
+\section{Pengaruh Diameter terhadap Debit}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.88\textwidth,height=7cm,grid=major,xlabel={Diameter dalam pipa (mm)},ylabel={Debit (L/min)},legend pos=north west]
+\addplot+[mark=*] coordinates {(10,2.4279)(15,7.4073)(20,16.2348)};\addlegendentry{$\Delta p=1$ kPa}
+\addplot+[mark=square*] coordinates {(10,3.6410)(15,11.0352)(20,24.0927)};\addlegendentry{$\Delta p=2$ kPa}
+\addplot+[mark=triangle*] coordinates {(10,4.6058)(15,13.9106)(20,30.3075)};\addlegendentry{$\Delta p=3$ kPa}
+\end{axis}
+\end{tikzpicture}
+\caption{Debit model terhadap diameter untuk tiga beda tekanan.}
+\end{figure}
+Pada beda tekanan yang sama, debit meningkat saat diameter diperbesar. Peningkatan tersebut bukan hanya akibat luas penampang yang bertambah, tetapi juga karena hambatan hidraulik menurun tajam ketika diameter bertambah. Untuk $\Delta p=1$ kPa, debit meningkat dari 2,43 L/min pada diameter 10 mm menjadi 16,23 L/min pada diameter 20 mm, yaitu sekitar 6,69 kali. Hubungan ini memperlihatkan sensitivitas debit yang kuat terhadap diameter.
+
+\section{Pengaruh Beda Tekanan terhadap Debit}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.88\textwidth,height=7cm,grid=major,xlabel={Beda tekanan (kPa)},ylabel={Debit (L/min)},legend pos=north west]
+\addplot+[mark=*] coordinates {(1,2.4279)(2,3.6410)(3,4.6058)};\addlegendentry{$D=10$ mm}
+\addplot+[mark=square*] coordinates {(1,7.4073)(2,11.0352)(3,13.9106)};\addlegendentry{$D=15$ mm}
+\addplot+[mark=triangle*] coordinates {(1,16.2348)(2,24.0927)(3,30.3075)};\addlegendentry{$D=20$ mm}
+\end{axis}
+\end{tikzpicture}
+\caption{Debit model terhadap beda tekanan untuk tiga diameter.}
+\end{figure}
+Debit meningkat ketika beda tekanan dinaikkan. Kenaikan tidak persis linear karena faktor gesek berubah bersama Reynolds. Pada diameter 15 mm, peningkatan beda tekanan dari 1 ke 3 kPa menaikkan debit dari 7,41 menjadi 13,91 L/min, atau sekitar 87,8\%. Kenaikan tekanan tiga kali tidak menghasilkan debit tiga kali karena hubungan Darcy--Weisbach bersifat kuadratik terhadap kecepatan dan faktor gesek juga berubah.
+
+\section{Pengaruh Diameter terhadap Kecepatan}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.88\textwidth,height=7cm,grid=major,xlabel={Diameter dalam pipa (mm)},ylabel={Kecepatan rata-rata (m/s)},legend pos=north west]
+\addplot+[mark=*] coordinates {(10,0.5152)(15,0.6986)(20,0.8613)};\addlegendentry{$\Delta p=1$ kPa}
+\addplot+[mark=square*] coordinates {(10,0.7726)(15,1.0408)(20,1.2782)};\addlegendentry{$\Delta p=2$ kPa}
+\addplot+[mark=triangle*] coordinates {(10,0.9774)(15,1.3120)(20,1.6079)};\addlegendentry{$\Delta p=3$ kPa}
+\end{axis}
+\end{tikzpicture}
+\caption{Kecepatan rata-rata terhadap diameter pipa.}
+\end{figure}
+Pada beda tekanan tetap, kecepatan rata-rata pada kasus model juga meningkat dengan diameter. Hal ini terjadi karena untuk tekanan pendorong yang sama, pipa lebih besar memiliki rasio panjang terhadap diameter yang lebih kecil sehingga rugi gesek per satuan kecepatan menjadi lebih rendah. Interpretasi ini berlaku untuk asumsi segmen lurus dan rugi mayor dominan.
+
+\section{Bilangan Reynolds dan Rezim Aliran}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.88\textwidth,height=7cm,grid=major,xlabel={Diameter dalam pipa (mm)},ylabel={Bilangan Reynolds},legend pos=north west]
+\addplot+[mark=*] coordinates {(10,5133)(15,10439)(20,17160)};\addlegendentry{$\Delta p=1$ kPa}
+\addplot+[mark=square*] coordinates {(10,7697)(15,15552)(20,25466)};\addlegendentry{$\Delta p=2$ kPa}
+\addplot+[mark=triangle*] coordinates {(10,9737)(15,19605)(20,32035)};\addlegendentry{$\Delta p=3$ kPa}
+\end{axis}
+\end{tikzpicture}
+\caption{Bilangan Reynolds untuk setiap kombinasi parameter.}
+\end{figure}
+Seluruh kasus menghasilkan $Re$ antara sekitar 5133 dan 32035. Dengan demikian, penggunaan korelasi turbulen penuh dalam studi ini konsisten dengan rentang yang dipilih. Kasus diameter 10 mm dan beda tekanan 1 kPa memiliki Reynolds terendah sehingga paling dekat dengan batas bawah rentang turbulen penuh. Jika parameter eksperimen berbeda dan menghasilkan Reynolds transisi, korelasi yang digunakan perlu ditinjau ulang.
+
+\section{Faktor Gesek dan Pemeriksaan Colebrook}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.88\textwidth,height=7cm,grid=major,xlabel={Bilangan Reynolds},ylabel={Faktor gesek Darcy},legend pos=north east]
+\addplot+[only marks,mark=*] coordinates {(5133,0.03774)(7697,0.03356)(9737,0.03146)(10439,0.03079)(15552,0.02775)(19605,0.02619)(17160,0.02701)(25466,0.02453)(32035,0.02325)};\addlegendentry{Swamee--Jain}
+\addplot+[only marks,mark=square*] coordinates {(5133,0.03728)(7697,0.03334)(9737,0.03133)(10439,0.03069)(15552,0.02775)(19605,0.02623)(17160,0.02703)(25466,0.02460)(32035,0.02334)};\addlegendentry{Colebrook iteratif}
+\end{axis}
+\end{tikzpicture}
+\caption{Perbandingan faktor gesek Swamee--Jain dan Colebrook--White.}
+\end{figure}
+Perbedaan maksimum faktor gesek pada sembilan kombinasi sekitar 1,23\%. Perbedaan ini merupakan selisih antar-korelasi, bukan galat pengukuran. Untuk desain yang memerlukan ketelitian lebih tinggi, penyelesaian Colebrook atau korelasi yang sesuai rentang kekasaran dan Reynolds dapat digunakan.
+
+\section{Permukaan Debit Tiga Dimensi}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[view={55}{30},width=0.9\textwidth,height=9cm,grid=major,xlabel={Diameter (mm)},ylabel={Beda tekanan (kPa)},zlabel={Debit (L/min)},colormap/viridis]
+\addplot3[surf,shader=interp,mesh/rows=3] coordinates {
+(10,1,2.4279) (10,2,3.6410) (10,3,4.6058)
+(15,1,7.4073) (15,2,11.0352) (15,3,13.9106)
+(20,1,16.2348) (20,2,24.0927) (20,3,30.3075)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Permukaan tiga dimensi debit sebagai fungsi diameter dan beda tekanan.}
+\end{figure}
+Permukaan 3D memperlihatkan bahwa kedua parameter berpengaruh positif terhadap debit pada rentang yang diuji. Pengaruh diameter lebih kuat daripada pengaruh beda tekanan dalam rentang studi ini. Permukaan tersebut dibangun dari sembilan kombinasi numerik dan digunakan untuk memperlihatkan tren, bukan sebagai peta kontinu yang telah divalidasi secara eksperimen.
+
+\section{Analisis Residual dan Konvergensi Biseksi}
+Residual tekanan maksimum dari hasil biseksi berada pada orde $10^{-8}$ Pa, atau kurang dari sekitar $10^{-9}$\% dari tekanan target untuk kasus ini. Nilai kecil tersebut menunjukkan persamaan model telah diselesaikan secara numerik dengan toleransi yang ditentukan. Semua kasus memerlukan sekitar 42 iterasi biseksi untuk toleransi yang digunakan. Banyaknya iterasi dipengaruhi lebar interval awal dan toleransi penghentian.
+
+\section{Analisis Instrumentasi dan Resolusi}
+Untuk contoh rancangan, diasumsikan flow sensor memiliki K-factor nominal 450 pulsa/L dan waktu pencacahan 1 s. Resolusi debit ideal akibat kuantisasi satu pulsa adalah 0,133 L/min. Pada debit terendah model 2,43 L/min, frekuensi pulsa diperkirakan sekitar 18,2 pulsa/s. Pada debit tertinggi 30,31 L/min, frekuensi pulsa sekitar 227,3 pulsa/s. Nilai tersebut menunjukkan mikrokontroler perlu memiliki pencacah pulsa yang mampu menangani frekuensi maksimum tersebut dengan margin yang cukup.
+
+Contoh transmitter beda tekanan 0--5 kPa dengan ADC 12 bit menghasilkan 1,22 Pa/count secara ideal. Namun, jika akurasi transmitter diasumsikan 0,5\% full scale, ketidakpastian akurasi nominal adalah sekitar 25 Pa, lebih besar daripada satu LSB. Karena itu, resolusi ADC bukan satu-satunya penentu ketelitian. Noise, linearitas, histeresis, drift, pemasangan tapping, dan kalibrasi harus diperhitungkan. Nilai rentang dan akurasi tersebut adalah contoh desain, bukan spesifikasi perangkat yang telah dipilih.
+
+\section{Diskusi Keterbatasan}
+Model hanya menghitung rugi mayor. Pada rig nyata, flow sensor, sambungan, katup, elbow, dan perubahan luas penampang dapat menimbulkan rugi minor. Pipa pendek mungkin belum mencapai aliran berkembang penuh. Selain itu, asumsi kekasaran tunggal dan temperatur tetap dapat menimbulkan bias. Oleh karena itu, perbandingan dengan eksperimen harus memasukkan konfigurasi tapping, jarak lurus sebelum/sesudah sensor, panjang pipa, fitting, temperatur, serta karakteristik aktual sensor.
+
+\clearpage
+% ======================== BAB VI ========================
+\chapter{VERIFIKASI, VALIDASI, DAN KETIDAKPASTIAN}
+\section{Verifikasi Persamaan Tekanan}
+Pemeriksaan pertama dilakukan dengan menghitung kembali rugi tekanan menggunakan kecepatan hasil biseksi. Residual dihitung terhadap tekanan target. Nilai residual yang sangat kecil menunjukkan konsistensi numerik penyelesaian akar, tetapi tidak membuktikan bahwa model fisik merepresentasikan rig aktual.
+
+\section{Verifikasi Faktor Gesek}
+Pemeriksaan kedua dilakukan dengan membandingkan faktor gesek Swamee--Jain dan Colebrook--White. Kedua metode sama-sama merepresentasikan faktor gesek turbulen, tetapi Colebrook diselesaikan secara iteratif. Perbedaan relatif maksimum sekitar 1,23\% pada data simulasi. Nilai tersebut menunjukkan kedekatan kedua pendekatan pada domain yang dipilih, bukan akurasi mutlak terhadap kondisi lapangan.
+
+\section{Validasi Eksperimen yang Diperlukan}
+Validasi memerlukan rig pipa dengan diameter yang diukur, panjang tapping yang diketahui, sensor tekanan terkalibrasi, flow sensor yang telah dikalibrasi volumetrik, dan pengukuran temperatur. Untuk setiap kombinasi, pengukuran diulang beberapa kali hingga keadaan tunak. Data rata-rata, simpangan baku, dan ketidakpastian alat dicatat. Debit sensor dibandingkan dengan debit referensi gravimetrik/volumetrik. Selanjutnya, residual model dihitung terhadap hasil eksperimen.
+
+\section{Propagasi Ketidakpastian}
+Untuk debit $Q=\pi D^2v/4$, pendekatan ketidakpastian relatif orde pertama jika variabel dianggap tidak berkorelasi adalah
+\begin{equation}
+\left(\frac{u_Q}{Q}\right)^2\approx
+\left(2\frac{u_D}{D}\right)^2+
+\left(\frac{u_v}{v}\right)^2.
+\end{equation}
+Kecepatan yang diturunkan dari beda tekanan memiliki ketergantungan pada tekanan, diameter, panjang, sifat fluida, dan faktor gesek. Karena modelnya implisit, sensitivitas dapat dihitung secara numerik dengan perturbasi kecil pada masing-masing parameter. Dalam eksperimen, komponen ketidakpastian flow sensor dan transmitter perlu ditambahkan sesuai datasheet dan hasil kalibrasi.
+
+\section{Pemisahan Verifikasi dan Validasi}
+Verifikasi menjawab apakah persamaan dan algoritma dihitung dengan benar. Validasi menjawab apakah persamaan yang dipilih cukup mewakili sistem fisik nyata. Program ini telah menyediakan residual persamaan dan perbandingan korelasi faktor gesek sebagai verifikasi numerik. Validasi eksperimen belum dilakukan. Oleh sebab itu, laporan tidak mengklaim sensor telah tervalidasi atau model telah terbukti akurat pada instalasi tertentu.
+
+\clearpage
+% ======================== BAB VII ========================
+\chapter{KESIMPULAN DAN REKOMENDASI}
+\section{Kesimpulan}
+\begin{enumerate}
+\item Model Darcy--Weisbach yang digabungkan dengan faktor gesek Swamee--Jain menghasilkan persamaan nonlinier untuk menentukan kecepatan aliran dari beda tekanan.
+\item Metode biseksi dapat menyelesaikan persamaan tersebut secara stabil pada rentang parameter yang dipilih. Residual tekanan maksimum berada pada orde $10^{-8}$ Pa untuk toleransi program.
+\item Pada sembilan kombinasi simulasi, debit meningkat ketika diameter pipa dan beda tekanan meningkat. Untuk $\Delta p=1$ kPa, debit bertambah dari sekitar 2,43 L/min pada diameter 10 mm menjadi 16,23 L/min pada diameter 20 mm.
+\item Bilangan Reynolds pada kasus simulasi berada pada rentang sekitar 5133--32035, sehingga pemakaian korelasi turbulen penuh konsisten dengan domain studi.
+\item Perbedaan maksimum faktor gesek Swamee--Jain terhadap solusi Colebrook iteratif sekitar 1,23\% pada kombinasi yang dianalisis.
+\item Sistem instrumentasi yang sesuai dapat dibangun dengan flow sensor keluaran pulsa, differential-pressure transmitter, mikrokontroler, dan Python. K-factor dan karakteristik transmitter harus ditentukan melalui datasheet serta kalibrasi perangkat aktual.
+\item Hasil dalam laporan merupakan simulasi, bukan hasil eksperimen. Validasi fisik masih diperlukan sebelum rekomendasi diterapkan pada sistem perpipaan nyata.
+\end{enumerate}
+
+\section{Rekomendasi Teknis}
+Untuk pengujian lanjutan, gunakan pipa uji dengan tapping tekanan yang ditempatkan pada jarak memadai dari fitting dan gangguan aliran. Lakukan kalibrasi flow sensor secara volumetrik pada minimal tiga titik debit dan kalibrasi transmitter pada beberapa titik tekanan. Catat temperatur air. Ulangi setiap kondisi minimal tiga kali. Bandingkan debit sensor dengan pengukuran referensi, kemudian evaluasi error, repeatability, dan ketidakpastian gabungan. Jika rugi minor tidak dapat diabaikan, tambahkan koefisien rugi minor ke persamaan energi.
+
+\section{Pengembangan Selanjutnya}
+Pengembangan model dapat mencakup rugi minor, variasi temperatur, aliran transien, jaringan pipa bercabang, serta estimasi parameter kekasaran dari data tekanan dan debit. Dari sisi instrumentasi, sistem dapat dikembangkan menjadi pencatat data real-time dengan penyimpanan timestamp, alarm batas tekanan, dan dashboard pemantauan.
+
+% ======================== DAFTAR PUSTAKA ========================
+\begin{thebibliography}{99}
+\bibitem{j01} P. K. Swamee and A. K. Jain, ``Explicit equations for pipe-flow problems,'' \textit{Journal of the Hydraulics Division}, 102(5), 657–664, 1976. doi: \url{https://doi.org/10.1061/JYCEAJ.0004542}.
+\bibitem{j02} S. E. Haaland, ``Simple and explicit formulas for the friction factor in turbulent pipe flow,'' \textit{Journal of Fluids Engineering}, 105(1), 89–90, 1983. doi: \url{https://doi.org/10.1115/1.3240948}.
+\bibitem{j03} T. Haktanır and M. Ardıçlıoğlu, ``Numerical modeling of Darcy–Weisbach friction factor and branching pipes problem,'' \textit{Advances in Engineering Software}, 35(12), 773–779, 2004. doi: \url{https://doi.org/10.1016/j.advengsoft.2004.07.005}.
+\bibitem{j04} J. D. Valiantzas, ``Explicit power formula for the Darcy–Weisbach pipe flow equation: Application in optimal pipeline design,'' \textit{Journal of Irrigation and Drainage Engineering}, 134(4), 2008. doi: \url{https://doi.org/10.1061/(ASCE)0733-9437(2008)134:4(454)}.
+\bibitem{j05} J.-H. Zhang, C.-Q. Yan, and P.-Z. Gao, ``Characteristics of pressure drop and correlation of friction factors for single-phase flow in rolling horizontal pipe,'' \textit{Journal of Hydrodynamics, Series B}, 21(5), 614–621, 2009. doi: \url{https://doi.org/10.1016/S1001-6058(08)60192-4}.
+\bibitem{j06} S. Barlak, S. Yapıcı, and O. N. Sara, ``Experimental investigation of pressure drop and friction factor for water flow in microtubes,'' \textit{International Journal of Thermal Sciences}, 50(3), 361–368, 2011. doi: \url{https://doi.org/10.1016/j.ijthermalsci.2010.08.018}.
+\bibitem{j07} D. Brkić, ``New explicit correlations for turbulent flow friction factor,'' \textit{Nuclear Engineering and Design}, 241(9), 4055–4059, 2011. doi: \url{https://doi.org/10.1016/j.nucengdes.2011.07.042}.
+\bibitem{j08} A. Al-Sarkhi and T. J. Hanratty, ``Effect of pipe diameter on the drop size in a horizontal annular gas–liquid flow,'' \textit{International Journal of Multiphase Flow}, 28(10), 1617–1629, 2002. doi: \url{https://doi.org/10.1016/S0301-9322(02)00048-4}.
+\bibitem{j09} A. Ghurri, S. P. G. G. Tisna, and S. Syamsudin, ``Pengujian orifice flow meter dengan kapasitas aliran rendah,'' \textit{Mechanical}, 7(2), 2016. doi: \url{https://doi.org/10.23960/mech.v7.i2.201610}.
+\bibitem{j10} F. A. Hamad, F. Faraji, C. G. S. Santim, N. Basha, and Z. Ali, ``Investigation of pressure drop in horizontal pipes with different diameters,'' \textit{International Journal of Multiphase Flow}, 91, 120–129, 2017. doi: \url{https://doi.org/10.1016/j.ijmultiphaseflow.2017.01.007}.
+\bibitem{j11} P. Rollmann and K. Spindler, ``Explicit representation of the implicit Colebrook–White equation,'' \textit{Case Studies in Thermal Engineering}, 5, 41–47, 2015. doi: \url{https://doi.org/10.1016/j.csite.2014.12.001}.
+\bibitem{j12} Y. Mikata and W. S. Walczak, ``Exact analytical solutions of the Colebrook–White equation,'' \textit{Journal of Hydraulic Engineering}, 142(2), 04015050, 2016. doi: \url{https://doi.org/10.1061/(ASCE)HY.1943-7900.0001074}.
+\bibitem{j13} A. R. Vatankhah, ``Approximate analytical solutions for the Colebrook equation,'' \textit{Journal of Hydraulic Engineering}, 144(5), 06018007, 2018. doi: \url{https://doi.org/10.1061/(ASCE)HY.1943-7900.0001454}.
+\bibitem{j14} D. Brkić and P. Praks, ``Accurate and efficient explicit approximations of the Colebrook flow friction equation based on the Wright omega-function,'' \textit{Mathematics}, 7(1), 34, 2019. doi: \url{https://doi.org/10.3390/math7010034}.
+\bibitem{j15} P. Praks and D. Brkić, ``Rational approximation for solving an implicitly given Colebrook flow friction equation,'' \textit{Mathematics}, 8(1), 26, 2020. doi: \url{https://doi.org/10.3390/math8010026}.
+\bibitem{j16} J. R. Pérez-Pupo, M. N. Navarro-Ojeda, J. N. Pérez-Guerrero, and M. A. Batista-Zaldívar, ``On the explicit expressions for the determination of the friction factor in turbulent regime,'' \textit{Revista Mexicana de Ingeniería Química}, 19(1), 2020. doi: \url{https://doi.org/10.24275/rmiq/Fen497}.
+\bibitem{j17} J. Kang, X. Zhang, D. Zhang, and Y. Liu, ``Pressure drops and mixture friction factor for gas–liquid two-phase transitional flows in a horizontal pipe at low gas flow rates,'' \textit{Chemical Engineering Science}, Article 117011, 2022. doi: \url{https://doi.org/10.1016/j.ces.2021.117011}.
+\bibitem{j18} Z. Zhang, J. Chai, Z. Li, Z. Xu, and P. Li, ``Approximations of the Darcy–Weisbach friction factor in a vertical pipe with full flow regime,'' \textit{Water Supply}, 20(4), 1321–1333, 2020. doi: \url{https://doi.org/10.2166/ws.2020.048}.
+\bibitem{j19} E. Marušić-Paloka and I. Pažanin, ``Effects of boundary roughness and inertia on the fluid flow through a corrugated pipe and the formula for the Darcy–Weisbach friction coefficient,'' \textit{International Journal of Engineering Science}, 152, 103293, 2020. doi: \url{https://doi.org/10.1016/j.ijengsci.2020.103293}.
+\bibitem{j20} Z. Kowalczuk and M. S. Tatara, ``Improved model of isothermal and incompressible fluid flow in pipelines versus the Darcy–Weisbach equation and the issue of friction factor,'' \textit{Journal of Fluid Mechanics}, 891, A5, 2020. doi: \url{https://doi.org/10.1017/jfm.2020.131}.
+\bibitem{j21} R. Dvorský, L. Svoboda, and J. Bednář, ``The hydraulic resistance paradox in rapid narrow pipe waterflow,'' \textit{Scientific Reports}, 10, 21572, 2020. doi: \url{https://doi.org/10.1038/s41598-020-78109-4}.
+\bibitem{j22} Y. Fang, S. Yuan, L. Zhao, and J. Zhang, ``Experimental study on friction factors for water flow in smooth pipe flow under negative pressure,'' \textit{Journal of Drainage and Irrigation Machinery Engineering}, 38(1), 58–61, 2020. doi: \url{https://doi.org/10.3969/j.issn.1674-8530.18.0037}.
+\bibitem{j23} L. Cheng, H. Gu, W. Tang, B. Chen, and Y. Shi, ``Experimental study of laminar to turbulent flow in a diabatic helically coiled pipe,'' \textit{Applied Thermal Engineering}, 257, 124348, 2024. doi: \url{https://doi.org/10.1016/j.applthermaleng.2024.124348}.
+\bibitem{j24} T. Kanda, ``Conservation-law approach for transition in pipe flows,'' \textit{Transactions of the Japan Society for Aeronautical and Space Sciences}, 59(6), 356–363, 2016. doi: \url{https://doi.org/10.2322/tjsass.59.356}.
+\bibitem{j25} Y. Takeda, ``Velocity profile measurement by ultrasound Doppler shift method,'' \textit{International Journal of Heat and Fluid Flow}, 7(4), 313–318, 1986. doi: \url{https://doi.org/10.1016/0142-727X(86)90011-1}.
+\bibitem{j26} Y. Takeda, ``Instantaneous velocity profile measurement by ultrasonic Doppler method,'' \textit{JSME International Journal, Series B}, 38(1), 8–16, 1995. doi: \url{https://doi.org/10.1299/jsmeb.38.8}.
+\bibitem{j27} S. Wada, T. Endo, K. Tezuka, and N. Furuichi, ``Experimental study on large flow rate monitoring downstream of double elbows using an ultrasonic velocity profile method,'' \textit{Journal of Power and Energy Systems}, 6(3), 435–445, 2012. doi: \url{https://doi.org/10.1299/jpes.6.435}.
+\bibitem{j28} N. Furuichi, ``Fundamental uncertainty analysis of flowrate measurement using the ultrasonic Doppler velocity profile method,'' \textit{Flow Measurement and Instrumentation}, 33, 202–211, 2013. doi: \url{https://doi.org/10.1016/j.flowmeasinst.2013.07.004}.
+\bibitem{j29} S. Wada, N. Furuichi, and T. Shimada, ``Development of ultrasonic pulse-train Doppler method for velocity profile and flowrate measurement,'' \textit{Measurement Science and Technology}, 27, 115302, 2016. doi: \url{https://doi.org/10.1088/0957-0233/27/11/115302}.
+\bibitem{j30} F. Cascetta, A. Palombo, and G. Scalabrini, ``Water flow measurement in large bore pipes: An experimental comparison between two different types of insertion flowmeters,'' \textit{ISA Transactions}, 42(2), 171–179, 2003. doi: \url{https://doi.org/10.1016/S0019-0578(07)60124-4}.
+\bibitem{j31} B. Lee, R. Cheesewright, and C. Clark, ``The dynamic response of small turbine flowmeters in liquid flows,'' \textit{Flow Measurement and Instrumentation}, 15(5–6), 239–248, 2004. doi: \url{https://doi.org/10.1016/j.flowmeasinst.2004.07.002}.
+\bibitem{j32} A. L. S. S. Martim, J. G. Dalfré Filho, Y. F. L. De Lucca, and A. I. B. Genovez, ``Electromagnetic flowmeter evaluation in real facilities: Velocity profiles and error analysis,'' \textit{Flow Measurement and Instrumentation}, 66, 44–49, 2019. doi: \url{https://doi.org/10.1016/j.flowmeasinst.2019.01.001}.
+\bibitem{j33} B. Wang, N. Zhang, Q. Cao, and Y. Du, ``Evaluation approach to dynamic characteristic of turbine flowmeters considering calibration system response,'' \textit{Flow Measurement and Instrumentation}, 64, 126–132, 2018. doi: \url{https://doi.org/10.1016/j.flowmeasinst.2018.10.018}.
+\bibitem{j34} N. Furuichi, K.-H. Cheong, and T. Yoshida, ``Experimental study to establish an evaluating method for the responsiveness of liquid flowmeters to transient flow rates,'' \textit{Flow Measurement and Instrumentation}, 82, 102067, 2021. doi: \url{https://doi.org/10.1016/j.flowmeasinst.2021.102067}.
+\bibitem{j35} T. R. C. Felipe, L. H. C. Leal, F. O. Costa, D. A. Garcia, and W. F. C. Rocha, ``A reliability-based framework for comparing ultrasonic flowmeter calibration methods,'' \textit{Flow Measurement and Instrumentation}, 102, 102766, 2025. doi: \url{https://doi.org/10.1016/j.flowmeasinst.2024.102766}.
+\bibitem{j36} H. Zhai, X. Song, X. Wang, and G. Liu, ``Design of a flow automatic calibration system based on the master meter and dynamic weighing methods,'' \textit{IEEE Access}, 12, 37141–37151, 2024. doi: \url{https://doi.org/10.1109/ACCESS.2024.3370569}.
+\bibitem{j37} S. K. Jaiswal, C. Singh, S. Kumar, A. Varshney, S. Rab, and S. Yadav, ``Design and development for amelioration of primary water flow standard and calibration systems,'' \textit{Flow Measurement and Instrumentation}, 86, 102201, 2022. doi: \url{https://doi.org/10.1016/j.flowmeasinst.2022.102201}.
+\bibitem{j38} M. Varga, T. Kelemenová, M. Kelemen, I. Virgala, L. Miková, E. Prada, P. Marcinko, M. Sukop, and D. Novotný, ``Calibration of pressure sensors,'' \textit{MM Science Journal}, October 2023, 2023. doi: \url{https://doi.org/10.17973/MMSJ.2023_10_2023075}.
+\bibitem{j39} T. Platte, ``Evaluation of the uncertainty of measurement for a dynamic calibration approach for pressure sensors,'' \textit{Measurement: Sensors}, 18, 100252, 2021. doi: \url{https://doi.org/10.1016/j.measen.2021.100252}.
+\bibitem{j40} Y. Terao and M. Takamoto, ``Uncertainty analysis of large water flow calibration facility,'' \textit{Transactions of the Society of Instrument and Control Engineers}, 36(1), 10–15, 2000. doi: \url{https://doi.org/10.9746/sicetr1965.36.10}.
+\bibitem{j41} R. D. Jadhao and R. Gupta, ``Calibration of water distribution network of the Ramnagar zone in Nagpur City using online pressure and flow data,'' \textit{Applied Water Science}, 8, 29, 2018. doi: \url{https://doi.org/10.1007/s13201-018-0672-3}.
+\bibitem{j42} P. Biernacki, S. Gmyrek, and W. Magiera, ``Non-invasive ultrasound Doppler effect based method of liquid flow velocity estimation in pipe,'' \textit{Archives of Acoustics}, 48(1), 2023. doi: \url{https://doi.org/10.24425/aoa.2023.144268}.
+\bibitem{j43} A. A. Rashad, Ulikaryani, B. A. Girawan, R. Ariawan, J. Sodikin, and H. D. Hastuti, ``Uji fungsi dan kalibrasi sensor water flow YF-S201 berbasis Arduino Uno pada mesin penjernih air sungai,'' \textit{Jurnal Teknik Mesin, Elektro dan Ilmu Komputer}, 3(2), 1–9, 2023. doi: \url{https://doi.org/10.55606/teknik.v3i2.1850}.
+\bibitem{j44} R. Husniyah and P. Prabowo, ``Development of Arduino-based flowmeter sensor props for measuring water flow in dynamic fluid materials,'' \textit{Prisma Sains}, 10(3), 427–442, 2022. doi: \url{https://doi.org/10.33394/j-ps.v10i3.5192}.
+\bibitem{j45} C. Riboldi, D. A. Carnevale Castillo, D. M. Crafa, and M. Carminati, ``Contactless sensing of water properties for smart monitoring of pipelines,'' \textit{Sensors}, 23(4), 2075, 2023. doi: \url{https://doi.org/10.3390/s23042075}.
+\end{thebibliography}
+
+\chapter*{SUMBER PENDUKUNG NON-JURNAL}
+F. M. White, \textit{Fluid Mechanics}, 8th ed. New York: McGraw-Hill Education, 2016.
+
+Y. A. Çengel and J. M. Cimbala, \textit{Fluid Mechanics: Fundamentals and Applications}, 4th ed. New York: McGraw-Hill Education, 2018.
+
+R. W. Fox, A. T. McDonald, P. J. Pritchard, and J. W. Mitchell, \textit{Introduction to Fluid Mechanics}, 9th ed. Hoboken: Wiley, 2015.
+
+International Organization for Standardization, \textit{ISO 5167-1:2022: Measurement of Fluid Flow by Means of Pressure Differential Devices Inserted in Circular Cross-Section Conduits Running Full}. Geneva: ISO, 2022.
+
+Gnuplot Development Team, ``Gnuplot documentation.'' Available: \url{https://www.gnuplot.info/documentation.html}.
+
+NumPy Developers, ``NumPy documentation.'' Available: \url{https://numpy.org/doc/}.
+
+
+% ======================== LAMPIRAN ========================
+\appendix
+\chapter{KODE PROGRAM PYTHON}
+Kode lengkap juga disimpan sebagai berkas \texttt{simulasi\_fluida.py}. Lampiran ini diambil otomatis dari berkas tersebut saat proyek diunggah sebagai satu ZIP.
+\IfFileExists{simulasi_fluida.py}{\lstinputlisting[language=Python,caption={Program simulasi mekanika fluida}]{simulasi_fluida.py}}{Berkas simulasi\_fluida.py tidak ditemukan. Upload seluruh ZIP proyek agar lampiran kode muncul.}
+
+\chapter{KODE GNUPLOT}
+Skrip berikut menghasilkan lima grafik dua dimensi dan satu grafik tiga dimensi berdasarkan data DAT yang dibuat oleh Python. Gnuplot harus dijalankan secara terpisah di komputer lokal; Overleaf standar tidak mengeksekusi Gnuplot.
+\IfFileExists{grafik_fluida.gp}{\lstinputlisting[caption={Skrip Gnuplot untuk visualisasi}]{grafik_fluida.gp}}{Berkas grafik\_fluida.gp tidak ditemukan. Upload seluruh ZIP proyek agar lampiran kode muncul.}
+
+\chapter{FORMAT DATA DAN PROSEDUR EKSPERIMEN}
+Format CSV utama memuat diameter, beda tekanan, kecepatan, debit, Reynolds, faktor gesek Swamee--Jain dan Colebrook, residual tekanan, serta jumlah iterasi. Untuk eksperimen nyata, tambahkan kolom waktu, temperatur, nomor sensor, tegangan keluaran transmitter, jumlah pulsa, debit referensi, dan operator. Contoh format data kalibrasi flow sensor yang disediakan bersifat ilustratif dan harus diganti dengan catatan kalibrasi sebenarnya.
+
+\chapter{PEMETAAN BUKTI TERHADAP RUBRIK}
+\begin{longtable}{p{1cm}p{3cm}p{8cm}}
+\toprule Kode & Bobot & Bukti yang disediakan / yang masih perlu dilakukan\\
+\midrule
+A & 10 & Kasus terukur, lima sumber teknis/ilmiah, parameter dan asumsi dinyatakan. Pastikan sumber primer dan asal angka rig nyata dilampirkan.\\
+B & 25 & Diagram, asumsi, sumbu, persamaan kontinuitas, Reynolds, Darcy--Weisbach, faktor gesek, satuan dan domain model.\\
+C & 20 & Program Python terstruktur, parameter di awal, ekspor CSV/DAT, README dan hasil eksekusi.\\
+D & 15 & Residual tekanan, pembanding Colebrook, perbedaan faktor gesek, batas validasi dan prosedur eksperimen.\\
+E & 15 & Dua parameter dengan tiga nilai masing-masing, sembilan kombinasi, lebih dari tiga grafik, interpretasi kuantitatif.\\
+F & 5 & Rantai ukur flow sensor dan DP transmitter, resolusi ideal, bias, kalibrasi dan keterbatasan.\\
+G & 5 & Laporan, label dan satuan grafik, sitasi, kode dan pengemasan berkas.\\
+H & 5 & Dinilai per individu melalui tanya jawab, demonstrasi mengubah parameter, dan bukti kontribusi.\\
+\bottomrule
+\end{longtable}
+
+\end{document}

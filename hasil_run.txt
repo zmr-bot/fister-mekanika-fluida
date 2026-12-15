@@ -1,0 +1,6 @@
+HASIL SIMULASI FISTER MEKANIKA FLUIDA
+Semua angka merupakan hasil model/simulasi, bukan eksperimen.
+Jumlah kombinasi: 9
+Maksimum residual tekanan: 9.917358e-10 %
+Maksimum beda faktor gesek Swamee-Jain vs Colebrook: 1.229607 %
+Rentang Reynolds: 5132.6 sampai 32035.3
